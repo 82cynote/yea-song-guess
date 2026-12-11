@@ -157,8 +157,7 @@
       font-size: 13px;
       font-weight: 800;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       margin-bottom: 10px;
     }
 
@@ -167,11 +166,13 @@
       display: flex;
       gap: 8px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
     .source-tab {
       flex: 1;
-      max-width: 240px;
+      min-width: 200px;
+      max-width: 300px;
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -187,6 +188,17 @@
       background: rgba(104, 130, 150, 0.14);
       border-color: var(--accent);
       color: var(--text);
+    }
+
+    .yt-notice {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(184, 118, 103, 0.09);
+      border: 1px solid rgba(184, 118, 103, 0.28);
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.55;
     }
 
     .url-row {
@@ -237,31 +249,7 @@
       transform: none;
     }
 
-    /* 精選歌單分類與卡片 */
-    .cat-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .cat-pill {
-      padding: 5px 12px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .cat-pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
+    /* 推薦歌單卡片 */
     .preset-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -300,7 +288,7 @@
     .preset-cat-tag {
       font-size: 11px;
       font-weight: 800;
-      color: var(--gold);
+      color: var(--green);
     }
 
     .preset-title {
@@ -564,7 +552,7 @@
     .now-title {
       font-size: 32px;
       font-weight: 900;
-      margin: 8px 0 6px;
+      margin: 8px 0 4px;
       color: var(--text);
       word-break: break-word;
     }
@@ -578,12 +566,20 @@
       color: var(--gold);
     }
 
+    .artist-reveal {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--muted);
+      min-height: 24px;
+      margin-bottom: 4px;
+    }
+
     .hint-box {
       min-height: 30px;
       margin: 6px 0 12px;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
-      letter-spacing: 3px;
+      letter-spacing: 2px;
       color: var(--blue);
     }
 
@@ -781,6 +777,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 14px;
       font-size: 14px;
       font-weight: 800;
@@ -863,6 +861,14 @@
     .btn-score.minus:hover {
       border-color: var(--danger);
       color: var(--danger);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
     }
 
     /* 彈窗共用 */
@@ -1001,7 +1007,7 @@
       .brand h1 { font-size: 18px; }
       .topbar-right { width: 100%; justify-content: space-between; }
       .settings-panel { padding: 14px; }
-      .source-tab { max-width: none; font-size: 13px; padding: 9px 10px; }
+      .source-tab { min-width: 0; max-width: none; font-size: 13px; padding: 9px 10px; }
       #playlist-url { min-width: 0; width: 100%; }
       .preset-grid { grid-template-columns: repeat(2, 1fr); }
       .options-grid { grid-template-columns: 1fr; }
@@ -1027,18 +1033,20 @@
   <!-- 遊戲說明彈窗 -->
   <div id="help-modal" class="modal-overlay" onclick="if(event.target===this) toggleHelp(false)">
     <div class="modal-box">
-      <h2>🎵 抽歌播放器 · 玩法說明</h2>
+      <h2>🎵 抽歌播放器 · 玩法與版本說明</h2>
       <div style="font-size:14px; color:var(--text); display:flex; flex-direction:column; gap:10px;">
-        <p style="margin:0;"><strong>1. 選擇歌單：</strong>可從「🎵 推薦歌單」一鍵載入，或切換「🔗 匯入自己的歌單」貼上公開／不公開的 YouTube 播放清單（需含 <code>list=PL...</code>）。若想玩 Spotify 歌單，可先用免費工具轉成 YouTube 播放清單再匯入。</p>
-        <p style="margin:0;"><strong>2. 雙播放模式：</strong><br>
+        <p style="margin:0;"><strong>1. 兩種歌單模式自由選：</strong><br>
+          • <strong>🎵 推薦歌單（30 秒零廣告）</strong>：採用 Apple Music / iTunes 公開 30 秒精華試聽，<strong>完全零廣告、秒載入、歌名與歌手乾淨準確</strong>，手機與電腦都能順暢直接開玩。<br>
+          • <strong>🔗 匯入 YouTube 歌單（完整版）</strong>：可貼上任何公開／不公開的 YouTube 播放清單（需含 <code>list=PL...</code>），可播整首歌並自由跳轉任何段落。<strong>⚠️ 注意：因瀏覽器跨站 Cookie 限制，即使已登入 YouTube Premium 仍可能遇到插播廣告，使用此模式建議在電腦端搭配擋廣告外掛（如 uBlock Origin Lite）體驗最佳。</strong></p>
+        <p style="margin:0;"><strong>2. 雙播放模式與進度條：</strong><br>
           • <strong>⏱ 限時片段</strong>：抽歌後只播設定秒數（1.5 / 3 / 5 秒）即自動暫停，可按「↺ 重播」或「➕ 多聽 3 秒」。<br>
-          • <strong>🎵 自由播放</strong>：一路播到底，主持人隨時暫停／繼續。</p>
-        <p style="margin:0;"><strong>3. 兩段式救場提示（💡 提示）：</strong>第 1 次點擊顯示去除雜訊後的歌名字數；第 2 次隨機揭露 2 個字。</p>
-        <p style="margin:0;"><strong>4. 動態整數計分（方案 A）：</strong><br>
+          • <strong>🎵 自由播放</strong>：一路播到底（推薦歌單最長 30 秒，YouTube 歌單為整首），隨時可拖曳下方進度條自由選取段落。</p>
+        <p style="margin:0;"><strong>3. 兩段式救場提示（💡 提示）：</strong>第 1 次點擊顯示歌名字數（推薦歌單另顯示歌手）；第 2 次隨機揭露 1–2 個字。</p>
+        <p style="margin:0;"><strong>4. 動態整數計分：</strong><br>
           • 自由模式每題 <strong>+1 分</strong>。<br>
           • 限時模式直接猜中 <strong>+2 分</strong>；使用過「延長」或「提示」後降為 <strong>+1 分</strong>。<br>
           • 開啟隨機事件時，抽中「🔥 雙倍分數」或「⚡ 極速題」本題分數 <strong>×2</strong>，計分板按鈕會自動切換分數。</p>
-        <p style="margin:0;"><strong>5. 上訴「再 3 題」與結算：</strong>打滿本局題數後可選擇「🔥 不服上訴！再來 3 題」（延續分數與紀錄）或「🏆 進入結算」查看排名與本局歌單回顧。</p>
+        <p style="margin:0;"><strong>5. 上訴「再 3 題」與結算：</strong>打滿本局題數後可選「🔥 不服上訴！再來 3 題」（延續分數與不重複紀錄），或進入「🏆 結算」查看排名與本局歌單回顧。</p>
       </div>
       <div class="modal-actions" style="margin-top:20px;">
         <button class="btn-primary" onclick="toggleHelp(false)">我了解了，開玩！</button>
@@ -1053,7 +1061,7 @@
       <div id="summary-subtitle" style="font-size:13px; color:var(--muted); margin:-8px 0 14px;"></div>
       <div class="setting-section-title">隊伍排名</div>
       <div id="rank-list" class="rank-list"></div>
-      <div class="setting-section-title">本局抽過歌曲（點擊可去 YouTube 重聽）</div>
+      <div class="setting-section-title">本局抽過歌曲（點擊可聽完整版）</div>
       <div id="recap-list" class="recap-list"></div>
       <div class="modal-actions">
         <button class="btn-ctrl" style="border-color:var(--terracotta); color:var(--terracotta);" onclick="appealMoreSongs()">🔥 不服上訴！再來 3 題</button>
@@ -1088,22 +1096,27 @@
       <div class="settings-body">
         <!-- 1. 歌單來源 -->
         <div>
-          <div class="setting-section-title">1. 選擇歌單來源（YouTube 播放清單）</div>
+          <div class="setting-section-title">1. 選擇歌單版本與來源</div>
           <div class="source-tabs">
-            <button id="tab-custom" class="source-tab active" onclick="switchSourceTab('custom')">🔗 匯入自己的歌單</button>
-            <button id="tab-preset" class="source-tab" onclick="switchSourceTab('preset')">🎵 推薦歌單</button>
+            <button id="tab-preset" class="source-tab active" onclick="switchSourceTab('preset')">🎵 推薦歌單（30 秒零廣告）</button>
+            <button id="tab-custom" class="source-tab" onclick="switchSourceTab('custom')">🔗 匯入 YouTube 歌單（完整版）</button>
           </div>
 
-          <div id="pane-custom">
+          <div id="pane-preset">
+            <div id="preset-grid" class="preset-grid">
+              <div style="color:var(--muted); font-size:14px; padding:8px 0;">⌛ 載入推薦歌單中...</div>
+            </div>
+          </div>
+
+          <div id="pane-custom" style="display:none;">
             <div class="url-row">
               <input type="text" id="playlist-url" placeholder="貼上 YouTube 播放清單網址（需包含 list=PL...）">
               <button id="btnLoadPlaylist" class="btn-primary">載入歌單</button>
               <button id="btnForceRefresh" class="btn-ctrl" style="display:none; height:44px; font-size:14px;" title="跳過快取強制抓最新歌單">🔄 強制更新</button>
             </div>
-          </div>
-
-          <div id="pane-preset" style="display:none;">
-            <div id="preset-grid" class="preset-grid"></div>
+            <div class="yt-notice">
+              💡 <strong>YouTube 播放清單版小提醒</strong>：可播完整歌曲且可自由拖曳任何段落（清單需設為公開或不公開、網址含 <code>list=PL...</code>）。因瀏覽器跨站 Cookie 限制，即使已登入 YouTube Premium 仍可能出現廣告，<strong>建議電腦端搭配擋廣告外掛（例如 uBlock Origin Lite）使用</strong>；若想免外掛、手機電腦都零廣告，推薦直接點左側「🎵 推薦歌單」。
+            </div>
           </div>
         </div>
 
@@ -1150,7 +1163,7 @@
               <div class="toggle-row">
                 <div>
                   <span>🎲 隨機播放起點</span>
-                  <small>跳過前奏，從 0%–80% 隨機開播</small>
+                  <small>跳過開頭，從歌曲中段隨機開播</small>
                 </div>
                 <input type="checkbox" id="random-start" class="switch" checked>
               </div>
@@ -1185,7 +1198,7 @@
 
     <!-- 狀態列 -->
     <div class="status-bar">
-      <div id="status">請先選擇推薦歌單或貼上 YouTube 播放清單網址</div>
+      <div id="status">請先選擇推薦歌單（30 秒零廣告）或切換匯入自己的 YouTube 歌單</div>
       <div id="active-playlist-label" style="color:var(--muted); font-size:13px;"></div>
     </div>
 
@@ -1202,6 +1215,7 @@
       </div>
 
       <div id="now" class="now-title waiting">（等待抽歌）</div>
+      <div id="artist-reveal" class="artist-reveal"></div>
       <div id="hint-box" class="hint-box"></div>
       <div id="points-badge" class="points-badge" style="display:none;"></div>
 
@@ -1253,61 +1267,25 @@
       </div>
       <div id="teamsGrid" class="teams-grid"></div>
     </div>
+
+    <div class="footer-note">
+      推薦歌單試聽音源來自 Apple Music / iTunes 公開 30 秒精華試聽（零廣告、需連網） · 亦支援匯入任意 YouTube 播放清單（完整版）
+    </div>
   </div>
 
+  <audio id="audio-player" preload="auto"></audio>
   <div id="yt-holder"><div id="yt-player"></div></div>
 
   <script>
-    // =========================================================================
-    // 【站長精選歌單設定區】未來整理好 YouTube 播放清單後，只要把網址貼進 url: "" 即可！
-    // 注意：播放清單須為「公開」或「不公開」，且網址包含 list=PL...
-    // =========================================================================
-    const PRESET_PLAYLISTS = [
-      {
-        title: "2000 年代華語經典",
-        subtitle: "千禧世代 KTV 必點回憶殺",
-        url: "https://www.youtube.com/playlist?list=PLaJr0U4Qn0Dg"
-      },
-      {
-        title: "2010 年代華語經典",
-        subtitle: "十年流行金曲精選",
-        url: "https://www.youtube.com/playlist?list=PLahTXUw-vAQM"
-      },
-      {
-        title: "華語流行金曲",
-        badge: "超多歌",
-        subtitle: "跨世代華語熱播精選",
-        url: "https://www.youtube.com/playlist?list=PLAmIJa7FjLjc"
-      },
-      {
-        title: "動漫神曲",
-        subtitle: "熱血經典 OP / ED 一秒入魂",
-        url: ""
-      },
-      {
-        title: "西洋經典金曲",
-        subtitle: "歐美流行與派對神曲",
-        url: ""
-      },
-      {
-        title: "日文金曲",
-        subtitle: "J-POP 經典與熱門旋律",
-        url: ""
-      },
-      {
-        title: "韓文金曲",
-        subtitle: "K-POP 洗腦節奏與經典",
-        url: ""
-      },
-      {
-        title: "台語經典",
-        subtitle: "台語 KTV 必唱嗨歌",
-        url: ""
-      }
-    ];
-
     const API_URL = "https://script.google.com/macros/s/AKfycbxse0qp46iAcbUD_xCyecHo4BRI7Rf8zOpYlGz5jVftzVgpz1XnRE1mlVn1q9YsIzrr/exec";
     const STORAGE_KEY = "SONG_PLAYER_V4_CONFIG";
+
+    // 推薦歌單資料（由 playlists.json 載入）
+    let presetPlaylists = [];
+    let selectedPresetIdx = -1;
+
+    // 播放引擎："audio" (30秒零廣告) | "youtube" (YouTube完整版)
+    let engineMode = "audio";
 
     // 設定狀態
     let config = {
@@ -1319,7 +1297,7 @@
       randomEvents: true,
       playMode: "clip",   // "clip" | "free"
       clipSec: 3,         // 1.5 | 3 | 5
-      roundLimit: 10,     // 10 | 15 | 20 | 0 (無限)
+      roundLimit: 10,     // 10 | 15 | 20
       countdownSec: 0,    // 0 | 10 | 15 | 20
       soundOn: true
     };
@@ -1327,23 +1305,23 @@
     // 遊戲執行狀態
     let songs = [];
     let currentSong = null;
-    let sessionPlayedIds = [];
-    let sessionRecords = []; // { song, winnerTeamName, points, eventType }
+    let sessionPlayedKeys = [];
+    let sessionRecords = [];
     let roundCount = 0;
     let roundTarget = 10;
     let isRevealed = false;
     let teamScores = [0, 0, 0, 0, 0, 0, 0, 0];
 
     // 單題播放與提示狀態
-    let player = null;
+    const audioEl = document.getElementById("audio-player");
+    let ytPlayer = null;
     let clipStartSec = 0;
     let clipDurationSec = 3;
-    let pendingSeek = false;
+    let pendingYtSeek = false;
     let isClipPlaying = false;
     let usedExtend = false;
-    let hintStage = 0; // 0: 未開, 1: 字數, 2: 揭露部分字
-    let cleanTitleChars = [];
-    let currentEvent = null; // null | "double" | "speed"
+    let hintStage = 0;
+    let currentEvent = null;
     let currentRoundScoredTeam = null;
 
     // 倒數計時器與進度條拖曳狀態
@@ -1383,6 +1361,7 @@
     // DOM 快取
     const $status = document.getElementById("status");
     const $now = document.getElementById("now");
+    const $artistReveal = document.getElementById("artist-reveal");
     const $hintBox = document.getElementById("hint-box");
     const $pointsBadge = document.getElementById("points-badge");
     const $eventBanner = document.getElementById("event-banner");
@@ -1395,63 +1374,86 @@
     const $roundPill = document.getElementById("round-pill");
     const $roundEndBar = document.getElementById("round-end-bar");
 
-    // 彈窗控制
-    function toggleHelp(show) {
-      document.getElementById("help-modal").classList.toggle("show", show);
-    }
-
-    function toggleSummary(show) {
-      document.getElementById("summary-modal").classList.toggle("show", show);
-    }
-
+    // 彈窗與音效控制
+    function toggleHelp(show) { document.getElementById("help-modal").classList.toggle("show", show); }
+    function toggleSummary(show) { document.getElementById("summary-modal").classList.toggle("show", show); }
     function toggleSound() {
       config.soundOn = !config.soundOn;
       document.getElementById("btnSoundToggle").textContent = config.soundOn ? "🔊 音效：開" : "🔇 音效：關";
       saveConfig();
     }
 
-    // 切換歌單來源頁籤
-    function switchSourceTab(tab) {
-      document.getElementById("tab-custom").classList.toggle("active", tab === "custom");
-      document.getElementById("tab-preset").classList.toggle("active", tab === "preset");
-      document.getElementById("pane-custom").style.display = tab === "custom" ? "block" : "none";
-      document.getElementById("pane-preset").style.display = tab === "preset" ? "block" : "none";
+    // 停止所有播放器
+    function stopAllPlayers() {
+      try { audioEl.pause(); } catch (e) {}
+      try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
+      $vinylDisc.classList.remove("spinning");
     }
 
-    // 渲染站長精選歌單（直接顯示全部卡片，無分類篩選）
+    // 切換歌單來源頁籤
+    function switchSourceTab(tab) {
+      document.getElementById("tab-preset").classList.toggle("active", tab === "preset");
+      document.getElementById("tab-custom").classList.toggle("active", tab === "custom");
+      document.getElementById("pane-preset").style.display = tab === "preset" ? "block" : "none";
+      document.getElementById("pane-custom").style.display = tab === "custom" ? "block" : "none";
+    }
+
+    // 載入 playlists.json（30 秒零廣告推薦歌單）
+    async function loadPresetManifest() {
+      const $grid = document.getElementById("preset-grid");
+      try {
+        const res = await fetch("./playlists.json?v=1");
+        if (!res.ok) throw new Error("無法讀取 playlists.json");
+        presetPlaylists = await res.json();
+        renderPresets();
+      } catch (e) {
+        $grid.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:6px 0;">⚠️ 無法載入推薦歌單（若為本機雙擊開啟，請改由 GitHub Pages 網址開啟，或切換至右側「匯入 YouTube 歌單」）。</div>`;
+      }
+    }
+
     function renderPresets() {
       const $grid = document.getElementById("preset-grid");
-      $grid.innerHTML = PRESET_PLAYLISTS.map((p) => {
-        const hasUrl = Boolean(p.url && p.url.trim());
-        const isSelected = hasUrl && config.playlistUrl === p.url;
-        const statusTag = hasUrl
-          ? (isSelected ? `<span class="preset-cat-tag">✅ 已載入</span>` : "")
-          : `<span class="preset-cat-tag">🚧 籌備中</span>`;
-        const badgeHtml = p.badge ? `<span class="preset-badge">${p.badge}</span>` : "";
+      if (!presetPlaylists.length) return;
+      $grid.innerHTML = presetPlaylists.map((p, idx) => {
+        const hasSongs = Array.isArray(p.songs) && p.songs.length > 0;
+        const isSelected = engineMode === "audio" && selectedPresetIdx === idx;
+        const badgeHtml = p.badge ? `<span class="preset-badge">${escapeHtml(p.badge)}</span>` : "";
+        const statusTag = hasSongs
+          ? (isSelected ? `<span class="preset-cat-tag">✅ 已載入（零廣告）</span>` : "")
+          : `<span class="preset-cat-tag" style="color:var(--gold);">🚧 籌備中</span>`;
         return `
-          <button class="preset-card ${isSelected ? 'selected' : ''}" ${hasUrl ? '' : 'disabled'} onclick="loadPreset('${p.url.replace(/'/g, "\\'")}', '${p.title.replace(/'/g, "\\'")}', event)">
+          <button class="preset-card ${isSelected ? 'selected' : ''}" ${hasSongs ? '' : 'disabled'} onclick="selectAudioPreset(${idx})">
             ${statusTag}
-            <span class="preset-title">${p.title}${badgeHtml}</span>
-            <span class="preset-sub">${p.subtitle}</span>
+            <span class="preset-title">${escapeHtml(p.title)}${badgeHtml}</span>
+            <span class="preset-sub">${escapeHtml(p.subtitle || "")}</span>
           </button>
         `;
       }).join("");
     }
 
-    function loadPreset(url, title, ev) {
-      if (!url) return;
-      document.getElementById("playlist-url").value = url;
-      config.activePlaylistName = title;
-      const forceRefresh = Boolean(ev && ev.shiftKey);
-      fetchPlaylist(title, forceRefresh);
+    function selectAudioPreset(idx) {
+      const pl = presetPlaylists[idx];
+      if (!pl || !pl.songs || !pl.songs.length) return;
+      stopAllPlayers();
+      engineMode = "audio";
+      selectedPresetIdx = idx;
+      songs = pl.songs;
+      config.activePlaylistName = pl.title;
+      saveConfig();
+
+      $status.style.color = "var(--green)";
+      $status.textContent = `✅ 載入成功！共 ${songs.length} 首（30 秒零廣告試聽），點「✔️ 抽一首」開玩`;
+      document.getElementById("settings-summary-hint").textContent = `${pl.title}（${songs.length} 首 · 零廣告）`;
+      document.getElementById("active-playlist-label").textContent = `歌單：${pl.title}（${songs.length} 首 · 30秒零廣告）`;
+      document.getElementById("settings-details").open = false;
+      document.getElementById("btnPlay").disabled = false;
+      renderPresets();
     }
 
     // 設定存取
     function loadConfig() {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try { config = { ...config, ...JSON.parse(saved) }; } catch (e) {}
-      }
+      if (saved) { try { config = { ...config, ...JSON.parse(saved) }; } catch (e) {} }
       if (![10, 15, 20].includes(config.roundLimit)) config.roundLimit = 10;
       if (!config.teamCount || config.teamCount < 1 || config.teamCount > 8) config.teamCount = 4;
       roundTarget = config.roundLimit;
@@ -1467,7 +1469,6 @@
       syncSegButtons("seg-teamcount", String(config.teamCount));
       updateModeUI();
       updateNameInputs();
-      renderPresets();
       renderTeams();
       updateRoundPill();
     }
@@ -1490,34 +1491,22 @@
       });
     }
 
-    function setPlayMode(mode) {
-      config.playMode = mode;
-      syncSegButtons("seg-playmode", mode);
-      saveConfig();
-      updateModeUI();
-      renderTeams();
-    }
-
-    function setClipSec(sec) {
-      config.clipSec = sec;
-      syncSegButtons("seg-clipsec", sec);
-      saveConfig();
-    }
-
+    function setPlayMode(mode) { config.playMode = mode; syncSegButtons("seg-playmode", mode); saveConfig(); updateModeUI(); renderTeams(); }
+    function setClipSec(sec) { config.clipSec = sec; syncSegButtons("seg-clipsec", sec); saveConfig(); }
     function setRoundLimit(limit) {
       config.roundLimit = limit;
-      if (roundCount === 0) roundTarget = limit;
-      else if (limit === 0) roundTarget = 0;
-      else if (limit > roundCount) roundTarget = limit;
+      if (roundCount === 0 || limit > roundCount) roundTarget = limit;
       syncSegButtons("seg-roundlimit", limit);
       saveConfig();
       updateRoundPill();
     }
-
-    function setCountdownSec(sec) {
-      config.countdownSec = sec;
-      syncSegButtons("seg-countdown", sec);
+    function setCountdownSec(sec) { config.countdownSec = sec; syncSegButtons("seg-countdown", sec); saveConfig(); }
+    function setTeamCount(count) {
+      config.teamCount = count;
+      syncSegButtons("seg-teamcount", String(count));
+      updateNameInputs();
       saveConfig();
+      renderTeams();
     }
 
     function updateModeUI() {
@@ -1544,19 +1533,11 @@
       }
     }
 
-    function setTeamCount(count) {
-      config.teamCount = count;
-      syncSegButtons("seg-teamcount", String(count));
-      updateNameInputs();
-      saveConfig();
-      renderTeams();
-    }
-
     document.getElementById("random-start").onchange = saveConfig;
     document.getElementById("random-events").onchange = saveConfig;
 
-    // 載入 YouTube 歌單
-    async function fetchPlaylist(customLabel = "", forceRefresh = false) {
+    // 載入自訂 YouTube 歌單
+    async function fetchYoutubePlaylist(forceRefresh = false) {
       saveConfig();
       if (!config.playlistUrl) {
         $status.style.color = "var(--danger)";
@@ -1575,22 +1556,22 @@
       $status.textContent = forceRefresh ? "🔄 正在強制同步最新 YouTube 歌單..." : "⌛ 正在同步 YouTube 歌單資料...";
       try {
         let reqUrl = `${API_URL}?url=${encodeURIComponent(config.playlistUrl)}`;
-        if (refreshSecret) {
-          reqUrl += `&refresh=${encodeURIComponent(refreshSecret)}`;
-        }
+        if (refreshSecret) reqUrl += `&refresh=${encodeURIComponent(refreshSecret)}`;
         const res = await fetch(reqUrl);
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          stopAllPlayers();
+          engineMode = "youtube";
+          selectedPresetIdx = -1;
           songs = json.data;
-          const label = customLabel || "自訂 YouTube 歌單";
-          config.activePlaylistName = label;
+          config.activePlaylistName = "自訂 YouTube 歌單";
           saveConfig();
           $status.style.color = "var(--green)";
           $status.textContent = json.refreshed
-            ? `🔄 已強制更新並同步最新歌單！共 ${songs.length} 首`
-            : `✅ 載入成功！共 ${songs.length} 首歌，可以開始抽歌`;
-          document.getElementById("settings-summary-hint").textContent = `${label}（${songs.length} 首）`;
-          document.getElementById("active-playlist-label").textContent = `歌單：${label}（${songs.length} 首）`;
+            ? `🔄 已強制更新並同步最新 YouTube 歌單！共 ${songs.length} 首`
+            : `✅ 載入成功！共 ${songs.length} 首歌（YouTube 完整版），可以開始抽歌`;
+          document.getElementById("settings-summary-hint").textContent = `自訂 YouTube 歌單（${songs.length} 首）`;
+          document.getElementById("active-playlist-label").textContent = `歌單：自訂 YouTube 歌單（${songs.length} 首 · 完整版）`;
           document.getElementById("settings-details").open = false;
           document.getElementById("btnPlay").disabled = false;
           renderPresets();
@@ -1603,7 +1584,7 @@
       }
     }
 
-    // 計算本題得分（方案 A：整數動態計分）
+    // 計算本題得分（方案 A）
     function getCurrentPoints() {
       let base = config.playMode === "clip" ? ((usedExtend || hintStage > 0) ? 1 : 2) : 1;
       let mult = (currentEvent === "double" || currentEvent === "speed") ? 2 : 1;
@@ -1611,16 +1592,15 @@
     }
 
     function updatePointsBadge() {
-      if (!currentSong) {
-        $pointsBadge.style.display = "none";
-        return;
-      }
-      const pts = getCurrentPoints();
+      if (!currentSong) { $pointsBadge.style.display = "none"; return; }
       $pointsBadge.style.display = "inline-block";
-      $pointsBadge.textContent = `本題答對可得 +${pts} 分`;
+      $pointsBadge.textContent = `本題答對可得 +${getCurrentPoints()} 分`;
     }
 
-    // 渲染計分板
+    function getSongKey(song) {
+      return song.previewUrl || song.videoId || song.title;
+    }
+
     function renderTeams() {
       const pts = currentSong ? getCurrentPoints() : (config.playMode === "clip" ? 2 : 1);
       $teamsGrid.innerHTML = "";
@@ -1642,18 +1622,14 @@
     }
 
     function handleScore(idx, delta) {
-      if (delta > 0 && !isRevealed) {
-        alert("請先點擊「👀 公佈答案」再加分喔！");
-        return;
-      }
+      if (delta > 0 && !isRevealed) { alert("請先點擊「👀 公佈答案」再加分喔！"); return; }
       teamScores[idx] = Math.max(0, teamScores[idx] + delta);
       if (delta > 0) {
         SFX.score();
         currentRoundScoredTeam = idx;
-        // 更新本題紀錄的得獎隊伍
         if (sessionRecords.length > 0 && currentSong) {
           const lastRec = sessionRecords[sessionRecords.length - 1];
-          if (lastRec.song.videoId === currentSong.videoId) {
+          if (getSongKey(lastRec.song) === getSongKey(currentSong)) {
             lastRec.winnerTeamName = config.teams[idx] || `隊伍 ${idx + 1}`;
             lastRec.points = delta;
           }
@@ -1662,7 +1638,6 @@
       renderTeams();
     }
 
-    // 白名單過濾 YouTube 標題雜訊（僅供救場提示使用）
     function cleanTitleForHint(rawTitle) {
       const noisePattern = /(official|m\/?v|music\s*video|audio|lyrics?|歌詞|完整版|官方|高音質|無損|試聽|純享|字幕|subtitle|hd|4k|1080p|hq|pv|teaser)/i;
       let cleaned = rawTitle.replace(/[\(\[【「（]([^)\]】」）]+)[\)\]】」）]/g, (full, inner) => {
@@ -1673,33 +1648,30 @@
       return cleaned.length >= 2 ? cleaned : rawTitle.trim();
     }
 
-    // 兩段式救場提示
     function triggerHint() {
       if (!currentSong || isRevealed || hintStage >= 2) return;
       hintStage += 1;
-      const cleaned = cleanTitleForHint(currentSong.title);
-      cleanTitleChars = Array.from(cleaned);
+      const isAudio = engineMode === "audio";
+      const baseTitle = isAudio ? currentSong.title.trim() : cleanTitleForHint(currentSong.title);
+      const chars = Array.from(baseTitle);
+      const artistPrefix = (isAudio && currentSong.artist) ? `歌手：${currentSong.artist} ｜ ` : "";
 
       if (hintStage === 1) {
-        const nonSpaceCount = cleanTitleChars.filter(ch => !/\s/.test(ch)).length;
-        const masked = cleanTitleChars.map(ch => /\s/.test(ch) ? "  " : "●").join(" ");
-        $hintBox.textContent = `💡 共 ${nonSpaceCount} 字：${masked}`;
-        document.getElementById("btnHint").textContent = "💡 揭露 2 個字";
+        const nonSpaceCount = chars.filter(ch => !/\s/.test(ch)).length;
+        const masked = chars.map(ch => /\s/.test(ch) ? "  " : "●").join(" ");
+        $hintBox.textContent = `💡 ${artistPrefix}共 ${nonSpaceCount} 字：${masked}`;
+        document.getElementById("btnHint").textContent = "💡 揭露 1–2 個字";
       } else if (hintStage === 2) {
-        const validIndices = cleanTitleChars
-          .map((ch, i) => ({ ch, i }))
-          .filter(item => !/[\s\-_—–.,!?~～()（）【】\[\]]/.test(item.ch))
-          .map(item => item.i);
+        const validIndices = chars.map((ch, i) => ({ ch, i }))
+          .filter(x => !/[\s\-_—–.,!?~～()（）【】\[\]]/.test(x.ch))
+          .map(x => x.i);
         const revealSet = new Set();
-        const revealCount = Math.min(2, validIndices.length);
+        const revealCount = Math.min(chars.length <= 2 ? 1 : 2, validIndices.length);
         while (revealSet.size < revealCount) {
           revealSet.add(validIndices[Math.floor(Math.random() * validIndices.length)]);
         }
-        const masked = cleanTitleChars.map((ch, i) => {
-          if (/\s/.test(ch)) return "  ";
-          return revealSet.has(i) ? ch : "●";
-        }).join(" ");
-        $hintBox.textContent = `💡 提示：${masked}`;
+        const masked = chars.map((ch, i) => /\s/.test(ch) ? "  " : (revealSet.has(i) ? ch : "●")).join(" ");
+        $hintBox.textContent = `💡 ${artistPrefix}提示：${masked}`;
         document.getElementById("btnHint").disabled = true;
         document.getElementById("btnHint").textContent = "💡 提示已用完";
       }
@@ -1707,12 +1679,8 @@
       renderTeams();
     }
 
-    // 倒數計時控制
     function stopCountdown() {
-      if (countdownTimer) {
-        clearInterval(countdownTimer);
-        countdownTimer = null;
-      }
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
       document.getElementById("countdown-wrap").classList.remove("active");
     }
 
@@ -1732,13 +1700,9 @@
         countdownRemaining = Math.max(0, countdownRemaining - 0.1);
         $text.textContent = `${countdownRemaining.toFixed(1)} 秒`;
         $fill.style.width = `${(countdownRemaining / config.countdownSec) * 100}%`;
-
         const curWhole = Math.ceil(countdownRemaining);
-        if (curWhole <= 3 && curWhole > 0 && curWhole !== lastWhole) {
-          SFX.tick();
-        }
+        if (curWhole <= 3 && curWhole > 0 && curWhole !== lastWhole) SFX.tick();
         lastWhole = curWhole;
-
         if (countdownRemaining <= 0) {
           clearInterval(countdownTimer);
           countdownTimer = null;
@@ -1749,33 +1713,23 @@
     }
 
     function updateRoundPill() {
-      $roundPill.textContent = roundTarget > 0
-        ? `第 ${roundCount} / ${roundTarget} 題`
-        : `第 ${roundCount} 題 · 無限`;
+      $roundPill.textContent = `第 ${roundCount} / ${roundTarget} 題`;
     }
 
-    // 抽歌核心
+    // 抽歌核心（雙引擎共用）
     function pickSong(isSkip = false) {
       if (!songs.length) return;
-
-      // 若已達本局目標且不是換一首，提醒選擇結算或上訴
-      if (!isSkip && roundTarget > 0 && roundCount >= roundTarget) {
-        $roundEndBar.classList.add("show");
-        return;
-      }
+      if (!isSkip && roundCount >= roundTarget) { $roundEndBar.classList.add("show"); return; }
 
       stopCountdown();
+      stopAllPlayers();
       $roundEndBar.classList.remove("show");
 
-      let pool = songs.filter(s => !sessionPlayedIds.includes(s.videoId));
-      if (pool.length === 0) {
-        sessionPlayedIds = [];
-        pool = songs;
-      }
+      let pool = songs.filter(s => !sessionPlayedKeys.includes(getSongKey(s)));
+      if (pool.length === 0) { sessionPlayedKeys = []; pool = songs; }
       const song = pool[Math.floor(Math.random() * pool.length)];
-      sessionPlayedIds.push(song.videoId);
+      sessionPlayedKeys.push(getSongKey(song));
 
-      // 若為換一首，移除上一筆未計分紀錄且不增加題數
       if (isSkip && sessionRecords.length > 0 && !isRevealed) {
         sessionRecords.pop();
       } else if (!isSkip) {
@@ -1788,9 +1742,7 @@
       hintStage = 0;
       currentRoundScoredTeam = null;
       isClipPlaying = false;
-      pendingSeek = true;
 
-      // 判定隨機事件 (25% 機率)
       currentEvent = null;
       $eventBanner.className = "event-banner";
       $eventBanner.textContent = "";
@@ -1809,27 +1761,23 @@
         SFX.draw();
       }
 
-      // 計算初始播放片段長度
       clipDurationSec = config.playMode === "clip"
         ? (currentEvent === "speed" ? Math.max(1, Number((config.clipSec / 2).toFixed(1))) : config.clipSec)
-        : 9999;
+        : (engineMode === "audio" ? 30 : 9999);
 
-      sessionRecords.push({
-        song,
-        winnerTeamName: "",
-        points: 0,
-        eventType: currentEvent
-      });
+      sessionRecords.push({ song, engine: engineMode, winnerTeamName: "", points: 0, eventType: currentEvent });
 
-      // 更新介面
       updateRoundPill();
       $now.className = "now-title";
       $now.textContent = "🎵 猜猜看是哪首歌？";
+      $artistReveal.textContent = "";
       $hintBox.textContent = "";
       $vinylCenter.textContent = "♪";
       $vinylRing.style.setProperty("--deg", "0deg");
       document.getElementById("progressName").textContent =
-        config.playMode === "clip" ? `片段試聽中（${clipDurationSec} 秒）` : "自由播放中";
+        config.playMode === "clip"
+          ? `片段試聽中（${clipDurationSec} 秒）`
+          : (engineMode === "audio" ? "自由播放 30 秒精華中" : "自由播放中");
       updateSeekUI(0);
       $audioSeek.disabled = false;
       document.getElementById("timeText").textContent = "--:-- / --:--";
@@ -1837,58 +1785,98 @@
       document.getElementById("btnReplay").disabled = false;
       document.getElementById("btnExtend").disabled = false;
       document.getElementById("btnHint").disabled = false;
-      document.getElementById("btnHint").textContent = "💡 提示字數";
+      document.getElementById("btnHint").textContent = engineMode === "audio" ? "💡 提示歌手與字數" : "💡 提示字數";
       document.getElementById("btnSkip").disabled = false;
       document.getElementById("btnReveal").disabled = false;
       document.getElementById("btnEarlySummary").disabled = false;
-      if (config.playMode === "free") {
-        document.getElementById("btnReplay").textContent = "⏯ 暫停";
-      }
+      if (config.playMode === "free") document.getElementById("btnReplay").textContent = "⏯ 暫停";
 
       updatePointsBadge();
       renderTeams();
 
-      if (player && player.loadVideoById) {
-        player.loadVideoById({ videoId: song.videoId });
-      }
-    }
-
-    // 重播片段（限時模式）或 暫停/繼續（自由模式）
-    function handleReplayOrPause() {
-      if (!player || !currentSong) return;
-      if (config.playMode === "clip") {
-        stopCountdown();
-        isClipPlaying = true;
-        player.seekTo(clipStartSec, true);
-        player.playVideo();
-        document.getElementById("progressName").textContent = `重播片段（${clipDurationSec} 秒）`;
+      if (engineMode === "audio") {
+        audioEl.src = song.previewUrl;
+        audioEl.onloadedmetadata = () => {
+          const dur = audioEl.duration || 30;
+          if (config.randomStart && dur > 12) {
+            const maxStart = Math.max(0, dur - Math.max(clipDurationSec + 5, 10));
+            clipStartSec = Number((Math.random() * maxStart).toFixed(1));
+          } else {
+            clipStartSec = 0;
+          }
+          audioEl.currentTime = clipStartSec;
+          isClipPlaying = (config.playMode === "clip");
+          audioEl.play().catch(() => {});
+          if (config.playMode === "free" && config.countdownSec > 0) startCountdown();
+        };
+        audioEl.load();
       } else {
-        const st = player.getPlayerState();
-        if (st === 1) {
-          player.pauseVideo();
-          document.getElementById("btnReplay").textContent = "▶️ 繼續";
-        } else {
-          player.playVideo();
-          document.getElementById("btnReplay").textContent = "⏯ 暫停";
+        pendingYtSeek = true;
+        if (ytPlayer && ytPlayer.loadVideoById) {
+          ytPlayer.loadVideoById({ videoId: song.videoId });
         }
       }
     }
 
-    // 延長 3 秒（限時模式）
+    function handleReplayOrPause() {
+      if (!currentSong) return;
+      if (engineMode === "audio") {
+        if (config.playMode === "clip") {
+          stopCountdown();
+          isClipPlaying = true;
+          audioEl.currentTime = clipStartSec;
+          audioEl.play().catch(() => {});
+          document.getElementById("progressName").textContent = `重播片段（${clipDurationSec} 秒）`;
+        } else {
+          if (!audioEl.paused) {
+            audioEl.pause();
+            document.getElementById("btnReplay").textContent = "▶️ 繼續";
+          } else {
+            audioEl.play().catch(() => {});
+            document.getElementById("btnReplay").textContent = "⏯ 暫停";
+          }
+        }
+      } else if (ytPlayer) {
+        if (config.playMode === "clip") {
+          stopCountdown();
+          isClipPlaying = true;
+          ytPlayer.seekTo(clipStartSec, true);
+          ytPlayer.playVideo();
+          document.getElementById("progressName").textContent = `重播片段（${clipDurationSec} 秒）`;
+        } else {
+          const st = ytPlayer.getPlayerState();
+          if (st === 1) {
+            ytPlayer.pauseVideo();
+            document.getElementById("btnReplay").textContent = "▶️ 繼續";
+          } else {
+            ytPlayer.playVideo();
+            document.getElementById("btnReplay").textContent = "⏯ 暫停";
+          }
+        }
+      }
+    }
+
     function handleExtend() {
-      if (!player || !currentSong || config.playMode !== "clip") return;
+      if (!currentSong || config.playMode !== "clip") return;
       stopCountdown();
       usedExtend = true;
       clipDurationSec = Number((clipDurationSec + 3).toFixed(1));
+      if (engineMode === "audio") clipDurationSec = Math.min(30, clipDurationSec);
       isClipPlaying = true;
-      player.seekTo(clipStartSec, true);
-      player.playVideo();
+
+      if (engineMode === "audio") {
+        audioEl.currentTime = clipStartSec;
+        audioEl.play().catch(() => {});
+      } else if (ytPlayer) {
+        ytPlayer.seekTo(clipStartSec, true);
+        ytPlayer.playVideo();
+      }
+
       document.getElementById("progressName").textContent = `已延長試聽（共 ${clipDurationSec} 秒）`;
       updatePointsBadge();
       renderTeams();
     }
 
-    // 公佈答案
     function revealAnswer() {
       if (!currentSong) return;
       isRevealed = true;
@@ -1896,24 +1884,16 @@
       SFX.reveal();
       $now.className = "now-title revealed";
       $now.textContent = currentSong.title;
+      $artistReveal.textContent = (engineMode === "audio" && currentSong.artist) ? `🎤 ${currentSong.artist}` : "";
       $vinylCenter.textContent = "✓";
       document.getElementById("progressName").textContent = "已揭曉答案 · 請點擊下方隊伍加分";
       document.getElementById("btnReveal").disabled = true;
       document.getElementById("btnHint").disabled = true;
-
-      // 若這題是本局最後一題，顯示「上訴再 3 題 / 結算」橫幅
-      if (roundTarget > 0 && roundCount >= roundTarget) {
-        $roundEndBar.classList.add("show");
-      }
+      if (roundCount >= roundTarget) $roundEndBar.classList.add("show");
     }
 
-    // 上訴：再來 3 題
     function appealMoreSongs() {
-      if (roundTarget > 0) {
-        roundTarget += 3;
-      } else {
-        roundTarget = roundCount + 3;
-      }
+      roundTarget += 3;
       toggleSummary(false);
       $roundEndBar.classList.remove("show");
       updateRoundPill();
@@ -1922,71 +1902,58 @@
       pickSong(false);
     }
 
-    // 開啟結算畫面
     function openSummary() {
       stopCountdown();
-      if (player && player.pauseVideo) player.pauseVideo();
-
+      stopAllPlayers();
       document.getElementById("summary-subtitle").textContent =
-        `本局共進行 ${sessionRecords.length} 首歌曲 · 歌單：${config.activePlaylistName || "自訂歌單"}`;
+        `本局共進行 ${sessionRecords.length} 首歌曲 · 歌單：${config.activePlaylistName || "推薦歌單"}`;
 
-      // 排序隊伍
       const ranked = [];
       for (let i = 0; i < config.teamCount; i++) {
-        ranked.push({
-          name: config.teams[i] || `隊伍 ${i + 1}`,
-          score: teamScores[i]
-        });
+        ranked.push({ name: config.teams[i] || `隊伍 ${i + 1}`, score: teamScores[i] });
       }
       ranked.sort((a, b) => b.score - a.score);
       const topScore = ranked.length ? ranked[0].score : 0;
 
       document.getElementById("rank-list").innerHTML = ranked.map((t, idx) => {
         const isFirst = t.score === topScore && topScore > 0;
-        const medal = isFirst ? "👑" : `#${idx + 1}`;
-        return `
-          <div class="rank-item ${isFirst ? 'first' : ''}">
-            <span>${medal} ${escapeHtml(t.name)}</span>
-            <span style="font-size:20px;">${t.score} 分</span>
-          </div>
-        `;
+        return `<div class="rank-item ${isFirst ? 'first' : ''}"><span>${isFirst ? "👑" : "#" + (idx + 1)} ${escapeHtml(t.name)}</span><span style="font-size:20px;">${t.score} 分</span></div>`;
       }).join("");
 
-      // 本局歌單回顧
       const $recap = document.getElementById("recap-list");
-      if (sessionRecords.length === 0) {
-        $recap.innerHTML = `<div style="color:var(--muted); text-align:center; padding:14px;">尚無抽歌紀錄</div>`;
-      } else {
-        $recap.innerHTML = sessionRecords.map((rec, i) => {
-          const eventBadge = rec.eventType === "double" ? " · 🔥雙倍" : (rec.eventType === "speed" ? " · ⚡極速" : "");
-          const winnerText = rec.winnerTeamName
-            ? `✅ ${escapeHtml(rec.winnerTeamName)} (+${rec.points} 分)`
-            : "⚪ 無人得分";
-          return `
-            <div class="recap-item">
-              <div class="recap-info">
-                <div class="recap-title">#${i + 1} ${escapeHtml(rec.song.title)}</div>
-                <div class="recap-meta">${winnerText}${eventBadge}</div>
+      $recap.innerHTML = sessionRecords.length === 0
+        ? `<div style="color:var(--muted); text-align:center; padding:14px;">尚無抽歌紀錄</div>`
+        : sessionRecords.map((rec, i) => {
+            const eventBadge = rec.eventType === "double" ? " · 🔥雙倍" : (rec.eventType === "speed" ? " · ⚡極速" : "");
+            const winnerText = rec.winnerTeamName ? `✅ ${escapeHtml(rec.winnerTeamName)} (+${rec.points} 分)` : "⚪ 無人得分";
+            const displayTitle = (rec.engine === "audio" && rec.song.artist)
+              ? `${rec.song.title} — ${rec.song.artist}`
+              : rec.song.title;
+            const linkUrl = rec.song.videoId
+              ? `https://www.youtube.com/watch?v=${encodeURIComponent(rec.song.videoId)}`
+              : (rec.song.sourceUrl || `https://www.youtube.com/results?search_query=${encodeURIComponent(displayTitle)}`);
+            return `
+              <div class="recap-item">
+                <div class="recap-info">
+                  <div class="recap-title">#${i + 1} ${escapeHtml(displayTitle)}</div>
+                  <div class="recap-meta">${winnerText}${eventBadge}</div>
+                </div>
+                <a class="recap-link" href="${linkUrl}" target="_blank" rel="noopener">▶ 聽完整版 ↗</a>
               </div>
-              <a class="recap-link" href="https://www.youtube.com/watch?v=${encodeURIComponent(rec.song.videoId)}" target="_blank" rel="noopener">▶ 重聽 ↗</a>
-            </div>
-          `;
-        }).join("");
-      }
+            `;
+          }).join("");
 
       toggleSummary(true);
     }
 
-    // 重置本局
     function resetGameSession(fromModal) {
       if (!fromModal && roundCount > 0 && !confirm("確定要重置本局分數與進度嗎？")) return;
       stopCountdown();
-      if (player && player.stopVideo) player.stopVideo();
+      stopAllPlayers();
       teamScores = [0, 0, 0, 0, 0, 0, 0, 0];
-      sessionPlayedIds = [];
+      sessionPlayedKeys = [];
       sessionRecords = [];
       roundCount = 0;
-      if (![10, 15, 20].includes(config.roundLimit)) config.roundLimit = 10;
       roundTarget = config.roundLimit;
       currentSong = null;
       isRevealed = false;
@@ -1996,93 +1963,114 @@
       $eventBanner.className = "event-banner";
       $now.className = "now-title waiting";
       $now.textContent = "（等待抽歌）";
+      $artistReveal.textContent = "";
       $hintBox.textContent = "";
-      $vinylDisc.classList.remove("spinning");
       $vinylRing.style.setProperty("--deg", "0deg");
       $vinylCenter.textContent = "?";
       document.getElementById("progressName").textContent = "尚未播放（拖曳進度條可自由選片段）";
       updateSeekUI(0);
       $audioSeek.disabled = true;
       document.getElementById("timeText").textContent = "--:-- / --:--";
-      document.getElementById("btnReplay").disabled = true;
-      document.getElementById("btnExtend").disabled = true;
-      document.getElementById("btnHint").disabled = true;
-      document.getElementById("btnSkip").disabled = true;
-      document.getElementById("btnReveal").disabled = true;
-      document.getElementById("btnEarlySummary").disabled = true;
+      ["btnReplay", "btnExtend", "btnHint", "btnSkip", "btnReveal", "btnEarlySummary"].forEach(id => {
+        document.getElementById(id).disabled = true;
+      });
       toggleSummary(false);
       updatePointsBadge();
       updateRoundPill();
       renderTeams();
     }
 
+    // HTML5 <audio> 事件監聽
+    audioEl.addEventListener("play", () => { if (engineMode === "audio") $vinylDisc.classList.add("spinning"); });
+    audioEl.addEventListener("pause", () => { if (engineMode === "audio") $vinylDisc.classList.remove("spinning"); });
+    audioEl.addEventListener("ended", () => {
+      if (engineMode !== "audio") return;
+      $vinylDisc.classList.remove("spinning");
+      if (config.playMode === "clip" && isClipPlaying) {
+        isClipPlaying = false;
+        document.getElementById("progressName").textContent = "30 秒試聽完畢 · 可重播或拖曳進度條換段落";
+        startCountdown();
+      }
+    });
+
     // YouTube IFrame API
     window.onYouTubeIframeAPIReady = () => {
-      player = new YT.Player("yt-player", {
+      ytPlayer = new YT.Player("yt-player", {
         height: "1",
         width: "1",
         events: {
           onStateChange: (ev) => {
+            if (engineMode !== "youtube") return;
             if (ev.data === YT.PlayerState.PLAYING) {
               $vinylDisc.classList.add("spinning");
-              if (pendingSeek) {
-                pendingSeek = false;
-                const dur = player.getDuration() || 0;
+              if (pendingYtSeek) {
+                pendingYtSeek = false;
+                const dur = ytPlayer.getDuration() || 0;
                 if (config.randomStart && dur > 25) {
                   const maxStart = Math.max(0, Math.min(dur * 0.8, dur - 20));
                   clipStartSec = Math.floor(Math.random() * maxStart);
-                  player.seekTo(clipStartSec, true);
+                  ytPlayer.seekTo(clipStartSec, true);
                 } else {
                   clipStartSec = 0;
                 }
                 isClipPlaying = (config.playMode === "clip");
-                if (config.playMode === "free" && config.countdownSec > 0) {
-                  startCountdown();
-                }
+                if (config.playMode === "free" && config.countdownSec > 0) startCountdown();
               }
             } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
               $vinylDisc.classList.remove("spinning");
             }
           },
           onError: () => {
+            if (engineMode !== "youtube") return;
             $vinylDisc.classList.remove("spinning");
             $status.style.color = "var(--danger)";
             $status.textContent = "⚠️ 這支 YouTube 影片無法內嵌播放，請點「⏭ 換一首」跳過！";
           }
         }
       });
-
-      // 高頻檢查片段停止點與更新進度條
-      setInterval(() => {
-        if (!player || !player.getCurrentTime || player.getPlayerState() !== 1) return;
-        const cur = player.getCurrentTime();
-        const dur = player.getDuration() || 0;
-
-        if (config.playMode === "clip" && isClipPlaying && !isRevealed) {
-          const elapsed = Math.max(0, cur - clipStartSec);
-          const clipRatio = Math.min(1, elapsed / clipDurationSec);
-          $vinylRing.style.setProperty("--deg", `${clipRatio * 360}deg`);
-          if (!isSeeking && dur > 0) {
-            updateSeekUI((cur / dur) * 100);
-            document.getElementById("timeText").textContent = `${formatTime(cur)} / ${formatTime(dur)}（片段 ${elapsed.toFixed(1)}s / ${clipDurationSec}s）`;
-          }
-
-          if (elapsed >= clipDurationSec) {
-            isClipPlaying = false;
-            player.pauseVideo();
-            document.getElementById("progressName").textContent = "片段播放完畢 · 可重播、延長或拖曳進度條換段落";
-            startCountdown();
-          }
-        } else if (dur > 0) {
-          const ratio = Math.min(1, cur / dur);
-          $vinylRing.style.setProperty("--deg", `${ratio * 360}deg`);
-          if (!isSeeking) {
-            updateSeekUI(ratio * 100);
-            document.getElementById("timeText").textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
-          }
-        }
-      }, 100);
     };
+
+    // 雙引擎統一進度輪詢與片段截停
+    setInterval(() => {
+      if (!currentSong) return;
+      let cur = 0, dur = 0, playing = false;
+
+      if (engineMode === "audio") {
+        playing = !audioEl.paused;
+        cur = audioEl.currentTime || 0;
+        dur = audioEl.duration || 30;
+      } else if (ytPlayer && ytPlayer.getCurrentTime && ytPlayer.getPlayerState) {
+        playing = (ytPlayer.getPlayerState() === 1);
+        cur = ytPlayer.getCurrentTime() || 0;
+        dur = ytPlayer.getDuration() || 0;
+      }
+
+      if (!playing) return;
+
+      if (config.playMode === "clip" && isClipPlaying && !isRevealed) {
+        const elapsed = Math.max(0, cur - clipStartSec);
+        const clipRatio = Math.min(1, elapsed / clipDurationSec);
+        $vinylRing.style.setProperty("--deg", `${clipRatio * 360}deg`);
+        if (!isSeeking && dur > 0) {
+          updateSeekUI((cur / dur) * 100);
+          document.getElementById("timeText").textContent = `${formatTime(cur)} / ${formatTime(dur)}（片段 ${elapsed.toFixed(1)}s / ${clipDurationSec}s）`;
+        }
+        if (elapsed >= clipDurationSec) {
+          isClipPlaying = false;
+          if (engineMode === "audio") audioEl.pause();
+          else if (ytPlayer) ytPlayer.pauseVideo();
+          document.getElementById("progressName").textContent = "片段播放完畢 · 可重播、延長或拖曳進度條換段落";
+          startCountdown();
+        }
+      } else if (dur > 0) {
+        const ratio = Math.min(1, cur / dur);
+        $vinylRing.style.setProperty("--deg", `${ratio * 360}deg`);
+        if (!isSeeking) {
+          updateSeekUI(ratio * 100);
+          document.getElementById("timeText").textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+        }
+      }
+    }, 90);
 
     function updateSeekUI(pct) {
       const clamped = Math.max(0, Math.min(100, pct));
@@ -2090,35 +2078,37 @@
       $audioSeek.style.setProperty("--seek-pct", `${clamped}%`);
     }
 
+    function getCurrentDuration() {
+      if (engineMode === "audio") return audioEl.duration || 30;
+      return (ytPlayer && ytPlayer.getDuration) ? (ytPlayer.getDuration() || 0) : 0;
+    }
+
     $audioSeek.addEventListener("input", () => {
-      if (!player || !player.getDuration) return;
+      const dur = getCurrentDuration();
+      if (!dur) return;
       isSeeking = true;
       const pct = parseFloat($audioSeek.value) || 0;
       $audioSeek.style.setProperty("--seek-pct", `${pct}%`);
-      const dur = player.getDuration() || 0;
-      if (dur > 0) {
-        const targetSec = (pct / 100) * dur;
-        document.getElementById("timeText").textContent = `${formatTime(targetSec)} / ${formatTime(dur)}`;
-      }
+      document.getElementById("timeText").textContent = `${formatTime((pct / 100) * dur)} / ${formatTime(dur)}`;
     });
 
     $audioSeek.addEventListener("change", () => {
-      if (!player || !player.getDuration || !currentSong) {
-        isSeeking = false;
-        return;
-      }
+      const dur = getCurrentDuration();
+      if (!dur || !currentSong) { isSeeking = false; return; }
       const pct = parseFloat($audioSeek.value) || 0;
-      const dur = player.getDuration() || 0;
-      if (dur > 0) {
-        const targetSec = (pct / 100) * dur;
-        if (config.playMode === "clip" && !isRevealed) {
-          stopCountdown();
-          clipStartSec = targetSec;
-          isClipPlaying = true;
-          document.getElementById("progressName").textContent = `自選段落試聽中（${clipDurationSec} 秒）`;
-        }
-        player.seekTo(targetSec, true);
-        player.playVideo();
+      const targetSec = (pct / 100) * dur;
+      if (config.playMode === "clip" && !isRevealed) {
+        stopCountdown();
+        clipStartSec = targetSec;
+        isClipPlaying = true;
+        document.getElementById("progressName").textContent = `自選段落試聽中（${clipDurationSec} 秒）`;
+      }
+      if (engineMode === "audio") {
+        audioEl.currentTime = targetSec;
+        audioEl.play().catch(() => {});
+      } else if (ytPlayer) {
+        ytPlayer.seekTo(targetSec, true);
+        ytPlayer.playVideo();
       }
       isSeeking = false;
     });
@@ -2138,8 +2128,8 @@
     }
 
     // 綁定事件
-    document.getElementById("btnLoadPlaylist").onclick = (e) => fetchPlaylist("自訂 YouTube 歌單", Boolean(e && e.shiftKey));
-    document.getElementById("btnForceRefresh").onclick = () => fetchPlaylist(config.activePlaylistName || "自訂 YouTube 歌單", true);
+    document.getElementById("btnLoadPlaylist").onclick = (e) => fetchYoutubePlaylist(Boolean(e && e.shiftKey));
+    document.getElementById("btnForceRefresh").onclick = () => fetchYoutubePlaylist(true);
     if (new URLSearchParams(window.location.search).get("admin") === "1") {
       document.getElementById("btnForceRefresh").style.display = "inline-flex";
     }
@@ -2155,6 +2145,7 @@
     document.head.appendChild(ytTag);
 
     loadConfig();
+    loadPresetManifest();
   </script>
 </body>
 </html>
