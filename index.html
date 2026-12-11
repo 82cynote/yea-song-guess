@@ -1041,7 +1041,7 @@
         <p style="margin:0;"><strong>2. 雙播放模式與進度條：</strong><br>
           • <strong>⏱ 限時片段</strong>：抽歌後只播設定秒數（1.5 / 3 / 5 秒）即自動暫停，可按「↺ 重播」或「➕ 多聽 3 秒」。<br>
           • <strong>🎵 自由播放</strong>：一路播到底（推薦歌單最長 30 秒，YouTube 歌單為整首），隨時可拖曳下方進度條自由選取段落。</p>
-        <p style="margin:0;"><strong>3. 兩段式救場提示（💡 提示）：</strong>第 1 次點擊顯示歌名字數（推薦歌單另顯示歌手）；第 2 次隨機揭露 1–2 個字。</p>
+        <p style="margin:0;"><strong>3. 兩段式救場提示（💡 推薦歌單專屬）：</strong>第 1 次點擊顯示歌手與乾淨歌名字數；第 2 次隨機揭露 1–2 個字（YouTube 歌單因標題格式不一，改由延長或拖曳進度條救場）。</p>
         <p style="margin:0;"><strong>4. 動態整數計分：</strong><br>
           • 自由模式每題 <strong>+1 分</strong>。<br>
           • 限時模式直接猜中 <strong>+2 分</strong>；使用過「延長」或「提示」後降為 <strong>+1 分</strong>。<br>
@@ -1447,6 +1447,7 @@
       document.getElementById("active-playlist-label").textContent = `歌單：${pl.title}（${songs.length} 首 · 30秒零廣告）`;
       document.getElementById("settings-details").open = false;
       document.getElementById("btnPlay").disabled = false;
+      document.getElementById("btnHint").style.display = "inline-flex";
       renderPresets();
     }
 
@@ -1575,6 +1576,7 @@
           document.getElementById("active-playlist-label").textContent = `歌單：自訂 YouTube 歌單（${songs.length} 首 · 完整版）`;
           document.getElementById("settings-details").open = false;
           document.getElementById("btnPlay").disabled = false;
+          document.getElementById("btnHint").style.display = "none";
           renderPresets();
         } else {
           throw new Error(json.error || "清單內沒有可用歌曲，請確認權限為公開或不公開");
@@ -1790,8 +1792,9 @@
 
       document.getElementById("btnReplay").disabled = false;
       document.getElementById("btnExtend").disabled = false;
-      document.getElementById("btnHint").disabled = false;
-      document.getElementById("btnHint").textContent = engineMode === "audio" ? "💡 提示歌手與字數" : "💡 提示字數";
+      document.getElementById("btnHint").style.display = engineMode === "audio" ? "inline-flex" : "none";
+      document.getElementById("btnHint").disabled = engineMode !== "audio";
+      document.getElementById("btnHint").textContent = "💡 提示歌手與字數";
       document.getElementById("btnSkip").disabled = false;
       document.getElementById("btnReveal").disabled = false;
       document.getElementById("btnEarlySummary").disabled = false;
