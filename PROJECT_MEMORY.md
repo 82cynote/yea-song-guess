@@ -1,0 +1,34 @@
+# PROJECT_MEMORY.md — yea-song-guess (抽歌播放器 V4)
+
+## 1. 專案目標與核心規格
+- **專案用途**：單機控場型派對猜歌網頁（投影至大螢幕、主持人操作、現場 1–8 組隊伍搶答），從任意公開／不公開 YouTube 播放清單抽歌。
+- **運作環境**：純前端單檔網頁（HTML/CSS/JS，可託管於 GitHub Pages 或本機開啟）＋ 現有 Google Apps Script (`API_URL`) 解析 YouTube 播放清單 ＋ YouTube IFrame API 播歌 ＋ Web Audio API 內建音效 ＋ `localStorage` 記憶設定。
+- **關鍵限制**：
+  - 維持**純 YouTube 歌單**（不串接 Spotify API，避免試聽封鎖、Premium 限制與 YouTube Search API 每日配額耗盡）。
+  - 維持單機控場模式（若未來要改手機連線搶答，需另行引入 Firebase / Supabase 即時後端）。
+
+## 2. 已完成進度與檔案清單
+- `index.html`（已升級至 **V4 派對版**）：
+  - **淺色莫蘭迪質感視覺**（燕麥米白底 `#f3efe9`、暖白卡片 `#fcfaf7`、霧霾藍主色 `#688296`、鼠尾草綠 `#5b8266`、乾燥陶土粉 `#b87667`、暖麥金 `#a67c37`）、旋轉音樂碟片與進度圈、Web Audio API 內建音效（附靜音開關）。
+  - 歌單來源雙頁籤：`🔗 匯入自己的歌單`（預設開啟）＋ `🎵 站長精選歌單`（支援分類篩選，頂端 `PRESET_PLAYLISTS` 設定區留好佔位卡片，空網址自動顯示 `🚧 籌備中`）。
+  - 雙播放模式：`⏱ 限時片段`（1.5 / 3 / 5 秒自動停播 + 重播片段 + 延長 +3 秒）與 `🎵 自由播放`。
+  - 兩段式救場提示（`cleanTitleForHint` 白名單過濾括號內 MV/Official/歌詞等雜訊 → 第 1 段字數遮罩 → 第 2 段隨機揭露 2 字）。
+  - 隨機事件開關（25% 機率觸發 `🔥 雙倍分數` 或 `⚡ 極速題`）。
+  - 動態整數計分（方案 A）：自由模式 +1；限時模式直猜 +2、用過延長或提示降為 +1；特殊事件 ×2；計分板按鈕動態顯示當題分數。
+  - 搶答倒數計時器（不限 / 10 / 15 / 20 秒）與 `⏭ 換一首`（不計題數、防無法內嵌影片卡死）。
+  - 本局題數（10 / 15 / 20 / 無限）、滿題「🔥 不服上訴！再來 3 題」加碼機制、局末結算排名與本局歌單回顧（附 YouTube 重聽連結）。
+- `README.md`：已更新為 V4 完整操作與規則說明。
+- `PROJECT_MEMORY.md`：已建立專案交接紀錄。
+
+## 3. 核心規則與踩坑禁忌（交接必讀）
+- **保留既有的 GAS API 網址**：`index.html` 內的 `API_URL`（`https://script.google.com/macros/s/AKfycbxse0qp46iAcbUD_xCyecHo4BRI7Rf8zOpYlGz5jVftzVgpz1XnRE1mlVn1q9YsIzrr/exec`）為 Eton 現有後端，**嚴禁更動或刪除**。
+- **YouTube 片段停止精度**：因 YouTube 影片載入緩衝時間不固定，限時模式必須以 `setInterval` 比對 `player.getCurrentTime() - clipStartSec >= clipDurationSec` 來暫停，不可單純用 `setTimeout`。
+- **隨機起點上限**：隨機播放起點須限制在 `Math.min(dur * 0.8, dur - 20)` 以內，避免起點太靠結尾導致「➕ 多聽 3 秒」時直接播完。
+- **標題清洗僅用於提示**：`cleanTitleForHint` 僅用於兩段式提示，公佈答案（`revealAnswer`）與局末歌單回顧務必顯示**完整原始標題**。
+- **精選歌單維護方式**：Eton 非工程師背景，未來新增站長精選歌單時，只需修改 `index.html` 最上方的 `PRESET_PLAYLISTS` 陣列即可。
+
+## 4. 目前卡點與下一步待辦
+- **目前狀態**：V4（淺色莫蘭迪版）已推送至 GitHub `82cynote/yea-song-guess`（`main` 分支），並自動部署於 GitHub Pages（`https://82cynote.github.io/yea-song-guess/`）。
+- **下一步待辦**：
+  1. 由 Eton 至 GitHub Pages 實際以真實 YouTube 播放清單測試完整流程（限時片段、延長、提示、上訴再 3 題與結算）。
+  2. 待 Eton 整理好各分類的 YouTube 播放清單後，填入 `index.html` 頂端 `PRESET_PLAYLISTS` 的 `url` 欄位啟用「站長精選歌單」。
