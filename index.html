@@ -1457,7 +1457,7 @@
       if (![10, 15, 20].includes(config.roundLimit)) config.roundLimit = 10;
       if (!config.teamCount || config.teamCount < 1 || config.teamCount > 8) config.teamCount = 4;
       roundTarget = config.roundLimit;
-      document.getElementById("playlist-url").value = config.playlistUrl || "";
+      document.getElementById("playlist-url").value = "";
       document.getElementById("random-start").checked = config.randomStart;
       document.getElementById("random-events").checked = config.randomEvents;
       document.getElementById("btnSoundToggle").textContent = config.soundOn ? "🔊 音效：開" : "🔇 音效：關";
@@ -1474,7 +1474,7 @@
     }
 
     function saveConfig() {
-      config.playlistUrl = document.getElementById("playlist-url").value.trim();
+      config.playlistUrl = "";
       config.randomStart = document.getElementById("random-start").checked;
       config.randomEvents = document.getElementById("random-events").checked;
       config.teams = [];
@@ -1539,7 +1539,8 @@
     // 載入自訂 YouTube 歌單
     async function fetchYoutubePlaylist(forceRefresh = false) {
       saveConfig();
-      if (!config.playlistUrl) {
+      const inputUrl = document.getElementById("playlist-url").value.trim();
+      if (!inputUrl) {
         $status.style.color = "var(--danger)";
         $status.textContent = "❌ 請先貼上 YouTube 播放清單網址";
         return;
@@ -1555,7 +1556,7 @@
       $status.style.color = "var(--gold)";
       $status.textContent = forceRefresh ? "🔄 正在強制同步最新 YouTube 歌單..." : "⌛ 正在同步 YouTube 歌單資料...";
       try {
-        let reqUrl = `${API_URL}?url=${encodeURIComponent(config.playlistUrl)}`;
+        let reqUrl = `${API_URL}?url=${encodeURIComponent(inputUrl)}`;
         if (refreshSecret) reqUrl += `&refresh=${encodeURIComponent(refreshSecret)}`;
         const res = await fetch(reqUrl);
         const json = await res.json();
@@ -1722,7 +1723,12 @@
       if (!isSkip && roundCount >= roundTarget) { $roundEndBar.classList.add("show"); return; }
 
       stopCountdown();
-      stopAllPlayers();
+      if (engineMode === "audio") {
+        try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {}
+      } else {
+        try { audioEl.pause(); } catch (e) {}
+      }
+      $vinylDisc.classList.remove("spinning");
       $roundEndBar.classList.remove("show");
 
       let pool = songs.filter(s => !sessionPlayedKeys.includes(getSongKey(s)));
@@ -1811,9 +1817,11 @@
         };
         audioEl.load();
       } else {
+        // 直接在 loadVideoById 帶入隨機起點（20–130 秒），避免 YouTube 二次緩衝變慢
+        clipStartSec = config.randomStart ? Math.floor(20 + Math.random() * 110) : 0;
         pendingYtSeek = true;
         if (ytPlayer && ytPlayer.loadVideoById) {
-          ytPlayer.loadVideoById({ videoId: song.videoId });
+          ytPlayer.loadVideoById({ videoId: song.videoId, startSeconds: clipStartSec });
         }
       }
     }
@@ -2006,12 +2014,13 @@
               if (pendingYtSeek) {
                 pendingYtSeek = false;
                 const dur = ytPlayer.getDuration() || 0;
-                if (config.randomStart && dur > 25) {
-                  const maxStart = Math.max(0, Math.min(dur * 0.8, dur - 20));
-                  clipStartSec = Math.floor(Math.random() * maxStart);
+                // 若影片特別短、預估起點已逼近結尾，才補做一次安全回跳
+                if (config.randomStart && dur > 25 && clipStartSec > dur - 20) {
+                  clipStartSec = Math.floor(dur * 0.4);
                   ytPlayer.seekTo(clipStartSec, true);
-                } else {
+                } else if (dur > 0 && clipStartSec >= dur) {
                   clipStartSec = 0;
+                  ytPlayer.seekTo(0, true);
                 }
                 isClipPlaying = (config.playMode === "clip");
                 if (config.playMode === "free" && config.countdownSec > 0) startCountdown();
