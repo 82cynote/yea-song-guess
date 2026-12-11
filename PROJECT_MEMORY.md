@@ -2,7 +2,7 @@
 
 ## 1. 專案目標與核心規格
 - **專案用途**：單機控場型派對猜歌網頁（投影至大螢幕或手機使用、1–8 組隊伍搶答），支援「推薦歌單（30 秒零廣告）」與「自訂 YouTube 播放清單（完整版）」雙模式自由切換。
-- **運作環境**：GitHub Pages 靜態託管（`https://82cynote.github.io/yea-song-guess/`）＋ 原生 HTML5 `<audio>`（讀取 `playlists.json` 的 Apple Music / iTunes 永久 30 秒試聽音檔）＋ YouTube IFrame API ＋ Google Apps Script (`API_URL`) 解析自訂 YouTube 清單 ＋ Web Audio API 內建音效 ＋ `localStorage` 記憶設定。
+- **運作環境**：Cloudflare Pages 靜態託管（正式分享網址 `https://party-song-guess.pages.dev`，亦同步部署於 GitHub Pages `https://82cynote.github.io/yea-song-guess/`）＋ 原生 HTML5 `<audio>`（讀取 `playlists.json` 的 Apple Music / iTunes 永久 30 秒試聽音檔）＋ YouTube IFrame API ＋ Google Apps Script (`API_URL`) 解析自訂 YouTube 清單 ＋ Web Audio API 內建音效 ＋ `localStorage` 記憶設定。
 - **關鍵限制**：
   - 維持單機控場模式（若未來改手機連線搶答，需另行引入 Firebase / Supabase 即時後端）。
   - 公開 Repo 不可推送含 `ADMIN_SECRET` 的 `gas_backend.gs`。

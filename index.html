@@ -1651,11 +1651,20 @@
       return cleaned.length >= 2 ? cleaned : rawTitle.trim();
     }
 
+    function getCleanHintTitle(rawTitle) {
+      let cleaned = rawTitle
+        .replace(/[\(\[【「（][^)\]】」）]*[\)\]】」）]/g, "")
+        .replace(/\s*[-–—]\s*(remaster|from\s+|live|single|radio|version|acoustic|instrumental|edit|bonus|deluxe|ost|主題曲|片尾曲|插曲).*$/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned.length >= 1 ? cleaned : rawTitle.trim();
+    }
+
     function triggerHint() {
       if (!currentSong || isRevealed || hintStage >= 2) return;
       hintStage += 1;
       const isAudio = engineMode === "audio";
-      const baseTitle = isAudio ? currentSong.title.trim() : cleanTitleForHint(currentSong.title);
+      const baseTitle = isAudio ? getCleanHintTitle(currentSong.title) : cleanTitleForHint(currentSong.title);
       const chars = Array.from(baseTitle);
       const artistPrefix = (isAudio && currentSong.artist) ? `歌手：${currentSong.artist} ｜ ` : "";
 
