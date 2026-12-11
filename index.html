@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
-  <title>抽歌播放器 V4 · 派對猜歌機</title>
+  <title>抽歌播放器 · 派對猜歌機</title>
   <style>
     :root {
       --bg: #f3efe9;
@@ -416,11 +416,17 @@
       background: var(--accent);
     }
 
+    #team-count-select {
+      min-width: 116px;
+      padding: 10px 30px 10px 14px;
+      cursor: pointer;
+    }
+
     .team-name-inputs {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     /* 狀態列 */
@@ -929,10 +935,34 @@
       pointer-events: none;
     }
 
-    @media (max-width: 600px) {
-      .now-title { font-size: 24px; }
-      .vinyl-ring { width: 136px; height: 136px; }
-      .btn-ctrl { height: 46px; font-size: 14px; padding: 0 14px; }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .topbar {
+        position: static;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .brand h1 { font-size: 18px; }
+      .topbar-right { width: 100%; justify-content: space-between; }
+      .settings-panel { padding: 14px; }
+      .source-tab { max-width: none; font-size: 13px; padding: 9px 10px; }
+      #playlist-url { min-width: 0; width: 100%; }
+      .preset-grid { grid-template-columns: repeat(2, 1fr); }
+      .options-grid { grid-template-columns: 1fr; }
+      .stage-card { padding: 18px 14px; }
+      .now-title { font-size: 22px; }
+      .vinyl-ring { width: 132px; height: 132px; }
+      .controls-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .btn-ctrl { height: 44px; font-size: 14px; padding: 0 10px; }
+      .btn-ctrl.draw, .btn-ctrl.reveal { grid-column: span 2; }
+      .teams-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .team-score { font-size: 36px; }
+      .btn-score { height: 40px; min-width: 52px; font-size: 16px; }
+      .btn-score.minus { min-width: 42px; }
     }
   </style>
 </head>
@@ -941,9 +971,9 @@
   <!-- 遊戲說明彈窗 -->
   <div id="help-modal" class="modal-overlay" onclick="if(event.target===this) toggleHelp(false)">
     <div class="modal-box">
-      <h2>🎵 抽歌播放器 V4 · 玩法說明</h2>
+      <h2>🎵 抽歌播放器 · 玩法說明</h2>
       <div style="font-size:14px; color:var(--text); display:flex; flex-direction:column; gap:10px;">
-        <p style="margin:0;"><strong>1. 選擇歌單：</strong>可從「🎵 站長精選歌單」一鍵載入，或切換「🔗 匯入自己的歌單」貼上公開／不公開的 YouTube 播放清單（需含 <code>list=PL...</code>）。若想玩 Spotify 歌單，可先用免費工具轉成 YouTube 播放清單再匯入。</p>
+        <p style="margin:0;"><strong>1. 選擇歌單：</strong>可從「🎵 推薦歌單」一鍵載入，或切換「🔗 匯入自己的歌單」貼上公開／不公開的 YouTube 播放清單（需含 <code>list=PL...</code>）。若想玩 Spotify 歌單，可先用免費工具轉成 YouTube 播放清單再匯入。</p>
         <p style="margin:0;"><strong>2. 雙播放模式：</strong><br>
           • <strong>⏱ 限時片段</strong>：抽歌後只播設定秒數（1.5 / 3 / 5 秒）即自動暫停，可按「↺ 重播」或「➕ 多聽 3 秒」。<br>
           • <strong>🎵 自由播放</strong>：一路播到底，主持人隨時暫停／繼續。</p>
@@ -981,7 +1011,7 @@
     <!-- 頂部導覽 -->
     <div class="topbar">
       <div class="brand">
-        <span class="brand-badge">V4 派對版</span>
+        <span class="brand-badge">派對版</span>
         <h1>抽歌播放器</h1>
       </div>
       <div class="topbar-right">
@@ -1005,18 +1035,18 @@
           <div class="setting-section-title">1. 選擇歌單來源（YouTube 播放清單）</div>
           <div class="source-tabs">
             <button id="tab-custom" class="source-tab active" onclick="switchSourceTab('custom')">🔗 匯入自己的歌單</button>
-            <button id="tab-preset" class="source-tab" onclick="switchSourceTab('preset')">🎵 站長精選歌單</button>
+            <button id="tab-preset" class="source-tab" onclick="switchSourceTab('preset')">🎵 推薦歌單</button>
           </div>
 
           <div id="pane-custom">
             <div class="url-row">
               <input type="text" id="playlist-url" placeholder="貼上 YouTube 播放清單網址（需包含 list=PL...）">
               <button id="btnLoadPlaylist" class="btn-primary">載入歌單</button>
+              <button id="btnForceRefresh" class="btn-ctrl" style="display:none; height:44px; font-size:14px;" title="跳過快取強制抓最新歌單">🔄 強制更新</button>
             </div>
           </div>
 
           <div id="pane-preset" style="display:none;">
-            <div id="preset-cat-pills" class="cat-pills"></div>
             <div id="preset-grid" class="preset-grid"></div>
           </div>
         </div>
@@ -1047,7 +1077,6 @@
                 <button class="seg-btn active" data-val="10" onclick="setRoundLimit(10)">10 題</button>
                 <button class="seg-btn" data-val="15" onclick="setRoundLimit(15)">15 題</button>
                 <button class="seg-btn" data-val="20" onclick="setRoundLimit(20)">20 題</button>
-                <button class="seg-btn" data-val="0" onclick="setRoundLimit(0)">無限</button>
               </div>
               <div style="margin-top:10px;">
                 <label class="box-label" style="margin-bottom:6px;">搶答倒數計時</label>
@@ -1103,7 +1132,7 @@
 
     <!-- 狀態列 -->
     <div class="status-bar">
-      <div id="status">請先選擇精選歌單或貼上 YouTube 播放清單網址</div>
+      <div id="status">請先選擇推薦歌單或貼上 YouTube 播放清單網址</div>
       <div id="active-playlist-label" style="color:var(--muted); font-size:13px;"></div>
     </div>
 
@@ -1184,33 +1213,43 @@
     // =========================================================================
     const PRESET_PLAYLISTS = [
       {
-        category: "華語金曲",
         title: "2000 年代華語經典",
         subtitle: "千禧世代 KTV 必點回憶殺",
-        url: "" // 填入 YouTube 播放清單網址後即自動啟用
+        url: "https://www.youtube.com/playlist?list=PLaJr0U4Qn0Dg"
       },
       {
-        category: "華語金曲",
-        title: "華語失戀情歌精選",
-        subtitle: "前奏一下就想哭",
+        title: "2010 年代華語經典",
+        subtitle: "十年流行金曲精選",
+        url: "https://www.youtube.com/playlist?list=PLahTXUw-vAQM"
+      },
+      {
+        title: "華語流行金曲",
+        subtitle: "跨世代華語熱播精選",
+        url: "https://www.youtube.com/playlist?list=PLAmIJa7FjLjc"
+      },
+      {
+        title: "動漫神曲",
+        subtitle: "熱血經典 OP / ED 一秒入魂",
         url: ""
       },
       {
-        category: "動漫遊戲",
-        title: "熱血動漫神曲",
-        subtitle: "經典 OP / ED 一秒入魂",
+        title: "西洋經典金曲",
+        subtitle: "歐美流行與派對神曲",
         url: ""
       },
       {
-        category: "台語經典",
-        title: "台語 KTV 必唱金曲",
-        subtitle: "老少咸宜派對嗨歌",
+        title: "日文金曲",
+        subtitle: "J-POP 經典與熱門旋律",
         url: ""
       },
       {
-        category: "西洋日韓",
-        title: "西洋 & K-POP 派對精選",
-        subtitle: "洗腦副歌節奏感滿點",
+        title: "韓文金曲",
+        subtitle: "K-POP 洗腦節奏與經典",
+        url: ""
+      },
+      {
+        title: "台語經典",
+        subtitle: "台語 KTV 必唱嗨歌",
         url: ""
       }
     ];
@@ -1326,26 +1365,18 @@
       document.getElementById("pane-preset").style.display = tab === "preset" ? "block" : "none";
     }
 
-    // 渲染精選歌單分類與卡片
-    let selectedPresetCategory = "全部";
+    // 渲染站長精選歌單（直接顯示全部卡片，無分類篩選）
     function renderPresets() {
-      const cats = ["全部", ...new Set(PRESET_PLAYLISTS.map(p => p.category))];
-      const $pills = document.getElementById("preset-cat-pills");
-      $pills.innerHTML = cats.map(c =>
-        `<button class="cat-pill ${c === selectedPresetCategory ? 'active' : ''}" onclick="selectPresetCat('${c}')">${c}</button>`
-      ).join("");
-
-      const filtered = selectedPresetCategory === "全部"
-        ? PRESET_PLAYLISTS
-        : PRESET_PLAYLISTS.filter(p => p.category === selectedPresetCategory);
-
       const $grid = document.getElementById("preset-grid");
-      $grid.innerHTML = filtered.map((p, idx) => {
+      $grid.innerHTML = PRESET_PLAYLISTS.map((p) => {
         const hasUrl = Boolean(p.url && p.url.trim());
         const isSelected = hasUrl && config.playlistUrl === p.url;
+        const statusTag = hasUrl
+          ? (isSelected ? `<span class="preset-cat-tag">✅ 已載入</span>` : "")
+          : `<span class="preset-cat-tag">🚧 籌備中</span>`;
         return `
-          <button class="preset-card ${isSelected ? 'selected' : ''}" ${hasUrl ? '' : 'disabled'} onclick="loadPreset('${p.url.replace(/'/g, "\\'")}', '${p.title.replace(/'/g, "\\'")}')">
-            <span class="preset-cat-tag">${p.category} ${hasUrl ? '' : '· 🚧 籌備中'}</span>
+          <button class="preset-card ${isSelected ? 'selected' : ''}" ${hasUrl ? '' : 'disabled'} onclick="loadPreset('${p.url.replace(/'/g, "\\'")}', '${p.title.replace(/'/g, "\\'")}', event)">
+            ${statusTag}
             <span class="preset-title">${p.title}</span>
             <span class="preset-sub">${p.subtitle}</span>
           </button>
@@ -1353,16 +1384,12 @@
       }).join("");
     }
 
-    function selectPresetCat(cat) {
-      selectedPresetCategory = cat;
-      renderPresets();
-    }
-
-    function loadPreset(url, title) {
+    function loadPreset(url, title, ev) {
       if (!url) return;
       document.getElementById("playlist-url").value = url;
       config.activePlaylistName = title;
-      fetchPlaylist(title);
+      const forceRefresh = Boolean(ev && ev.shiftKey);
+      fetchPlaylist(title, forceRefresh);
     }
 
     // 設定存取
@@ -1371,6 +1398,7 @@
       if (saved) {
         try { config = { ...config, ...JSON.parse(saved) }; } catch (e) {}
       }
+      if (![10, 15, 20].includes(config.roundLimit)) config.roundLimit = 10;
       roundTarget = config.roundLimit;
       $teamSelect.value = config.teamCount;
       document.getElementById("playlist-url").value = config.playlistUrl || "";
@@ -1473,17 +1501,29 @@
     document.getElementById("random-events").onchange = saveConfig;
 
     // 載入 YouTube 歌單
-    async function fetchPlaylist(customLabel = "") {
+    async function fetchPlaylist(customLabel = "", forceRefresh = false) {
       saveConfig();
       if (!config.playlistUrl) {
         $status.style.color = "var(--danger)";
         $status.textContent = "❌ 請先貼上 YouTube 播放清單網址";
         return;
       }
+
+      let refreshSecret = "";
+      if (forceRefresh) {
+        const input = prompt("請輸入站長暗號以跳過快取、強制抓取最新歌單：");
+        if (input === null || !input.trim()) return;
+        refreshSecret = input.trim();
+      }
+
       $status.style.color = "var(--gold)";
-      $status.textContent = "⌛ 正在同步 YouTube 歌單資料...";
+      $status.textContent = forceRefresh ? "🔄 正在強制同步最新 YouTube 歌單..." : "⌛ 正在同步 YouTube 歌單資料...";
       try {
-        const res = await fetch(`${API_URL}?url=${encodeURIComponent(config.playlistUrl)}`);
+        let reqUrl = `${API_URL}?url=${encodeURIComponent(config.playlistUrl)}`;
+        if (refreshSecret) {
+          reqUrl += `&refresh=${encodeURIComponent(refreshSecret)}`;
+        }
+        const res = await fetch(reqUrl);
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           songs = json.data;
@@ -1491,7 +1531,9 @@
           config.activePlaylistName = label;
           saveConfig();
           $status.style.color = "var(--green)";
-          $status.textContent = `✅ 載入成功！共 ${songs.length} 首歌，可以開始抽歌`;
+          $status.textContent = json.refreshed
+            ? `🔄 已強制更新並同步最新歌單！共 ${songs.length} 首`
+            : `✅ 載入成功！共 ${songs.length} 首歌，可以開始抽歌`;
           document.getElementById("settings-summary-hint").textContent = `${label}（${songs.length} 首）`;
           document.getElementById("active-playlist-label").textContent = `歌單：${label}（${songs.length} 首）`;
           document.getElementById("settings-details").open = false;
@@ -1888,6 +1930,7 @@
       sessionPlayedIds = [];
       sessionRecords = [];
       roundCount = 0;
+      if (![10, 15, 20].includes(config.roundLimit)) config.roundLimit = 10;
       roundTarget = config.roundLimit;
       currentSong = null;
       isRevealed = false;
@@ -1995,7 +2038,11 @@
     }
 
     // 綁定事件
-    document.getElementById("btnLoadPlaylist").onclick = () => fetchPlaylist("自訂 YouTube 歌單");
+    document.getElementById("btnLoadPlaylist").onclick = (e) => fetchPlaylist("自訂 YouTube 歌單", Boolean(e && e.shiftKey));
+    document.getElementById("btnForceRefresh").onclick = () => fetchPlaylist(config.activePlaylistName || "自訂 YouTube 歌單", true);
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      document.getElementById("btnForceRefresh").style.display = "inline-flex";
+    }
     document.getElementById("btnPlay").onclick = () => pickSong(false);
     document.getElementById("btnReplay").onclick = handleReplayOrPause;
     document.getElementById("btnExtend").onclick = handleExtend;
