@@ -1402,7 +1402,7 @@
     async function loadPresetManifest() {
       const $grid = document.getElementById("preset-grid");
       try {
-        const res = await fetch("./playlists.json?v=1");
+        const res = await fetch("./playlists.json?v=2");
         if (!res.ok) throw new Error("無法讀取 playlists.json");
         presetPlaylists = await res.json();
         renderPresets();

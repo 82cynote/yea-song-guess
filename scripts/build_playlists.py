@@ -18,9 +18,9 @@ SEED_PATH = "/Users/pinkoi/.gemini/antigravity/brain/a0159ca8-d2a9-4469-a09d-fa9
 GAS_API_URL = "https://script.google.com/macros/s/AKfycbxse0qp46iAcbUD_xCyecHo4BRI7Rf8zOpYlGz5jVftzVgpz1XnRE1mlVn1q9YsIzrr/exec?url="
 
 YT_SOURCE_PLAYLISTS = [
-    ("2000 年代華語經典", "千禧世代 KTV 必點回憶殺", "", "https://www.youtube.com/playlist?list=PLaJr0U4Qn0Dg", 40),
-    ("2010 年代華語經典", "十年流行金曲精選", "", "https://www.youtube.com/playlist?list=PLahTXUw-vAQM", 30),
-    ("華語流行金曲", "跨世代華語熱播精選", "超多歌", "https://www.youtube.com/playlist?list=PLAmIJa7FjLjc", 45),
+    ("2000 年代華語經典", "千禧世代 KTV 必點回憶殺", "", "https://www.youtube.com/playlist?list=PLaJr0U4Qn0Dg", 500),
+    ("2010 年代華語經典", "十年流行金曲精選", "", "https://www.youtube.com/playlist?list=PLahTXUw-vAQM", 500),
+    ("華語流行金曲", "跨世代華語熱播精選", "超多歌", "https://www.youtube.com/playlist?list=PLAmIJa7FjLjc", 500),
 ]
 
 CURATED_PLAYLISTS = [
@@ -239,14 +239,21 @@ def search_itunes(query: str, expected_title: str = ""):
 
 def main():
     seed_by_vid = {}
-    if os.path.exists(SEED_PATH):
+    existing_by_title = {}
+    if os.path.exists(OUT_PATH):
+        with open(OUT_PATH, "r", encoding="utf-8") as f:
+            for pl in json.load(f):
+                existing_by_title[pl["title"]] = pl
+                for s in pl.get("songs", []):
+                    if s.get("videoId"):
+                        seed_by_vid[s["videoId"]] = s
+    elif os.path.exists(SEED_PATH):
         with open(SEED_PATH, "r", encoding="utf-8") as f:
             for pl in json.load(f):
                 for s in pl.get("songs", []):
                     vid = s.get("videoId")
                     orig = s.get("originalTitle", "")
                     title = s.get("title", "")
-                    # Skip obvious mismatches from early run
                     if vid and title and (title in orig or len(orig) == 0):
                         seed_by_vid[vid] = {
                             "title": title,
@@ -255,7 +262,7 @@ def main():
                             "sourceUrl": s.get("appleMusicUrl", ""),
                             "videoId": vid,
                         }
-    print(f"Loaded {len(seed_by_vid)} verified seed tracks", flush=True)
+    print(f"Loaded {len(seed_by_vid)} existing YT-matched tracks + {len(existing_by_title)} playlists", flush=True)
 
     all_playlists = []
     cache_by_key = dict(seed_by_vid)
@@ -266,6 +273,7 @@ def main():
         items = raw.get("data", [])[:max_n]
         songs = []
         seen_urls = set()
+        fetched_new = 0
         for item in items:
             vid = item["videoId"]
             if vid in cache_by_key:
@@ -277,10 +285,13 @@ def main():
                 if res:
                     res["videoId"] = vid
                 cache_by_key[vid] = res
-                time.sleep(1.8)
+                fetched_new += 1
+                time.sleep(1.7)
             if res and res["previewUrl"] not in seen_urls:
                 seen_urls.add(res["previewUrl"])
                 songs.append(res)
+            if fetched_new > 0 and fetched_new % 25 == 0:
+                print(f"  ... {name} progress: {len(songs)} matched so far ({fetched_new} newly queried)", flush=True)
         all_playlists.append({
             "title": name,
             "subtitle": subtitle,
@@ -288,11 +299,13 @@ def main():
             "songs": songs,
         })
         print(f"[YT -> Apple] {name}: {len(songs)}/{len(items)} matched", flush=True)
-        with open(OUT_PATH, "w", encoding="utf-8") as f:
-            json.dump(all_playlists, f, ensure_ascii=False, indent=2)
 
-    # 2. Process curated playlists
+    # 2. Process curated playlists (reuse existing if already populated)
     for name, subtitle, badge, track_list in CURATED_PLAYLISTS:
+        if name in existing_by_title and len(existing_by_title[name].get("songs", [])) >= len(track_list) - 2:
+            all_playlists.append(existing_by_title[name])
+            print(f"[Curated-Reused] {name}: {len(existing_by_title[name]['songs'])} songs", flush=True)
+            continue
         songs = []
         seen_urls = set()
         for title, artist in track_list:
@@ -302,7 +315,7 @@ def main():
             else:
                 res = search_itunes(f"{artist} {title}", title)
                 cache_by_key[key] = res
-                time.sleep(1.8)
+                time.sleep(1.7)
             if res and res["previewUrl"] not in seen_urls:
                 seen_urls.add(res["previewUrl"])
                 songs.append(res)
@@ -313,8 +326,9 @@ def main():
             "songs": songs,
         })
         print(f"[Curated] {name}: {len(songs)}/{len(track_list)} matched", flush=True)
-        with open(OUT_PATH, "w", encoding="utf-8") as f:
-            json.dump(all_playlists, f, ensure_ascii=False, indent=2)
+
+    with open(OUT_PATH, "w", encoding="utf-8") as f:
+        json.dump(all_playlists, f, ensure_ascii=False, indent=2)
 
     total = sum(len(p["songs"]) for p in all_playlists)
     print(f"DONE! Saved {len(all_playlists)} playlists ({total} songs) to {OUT_PATH}", flush=True)
